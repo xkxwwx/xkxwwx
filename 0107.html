@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>深夜食堂｜線上點餐</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Noto Sans TC", Arial, sans-serif;
+    background: #111;
+    color: #f5f5f5;
+}
+
+header img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+}
+
+.info {
+    text-align: center;
+    background: #1c1c1c;
+    padding: 16px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    padding: 30px;
+}
+
+.item {
+    background: #1e1e1e;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.item img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.item-content {
+    padding: 14px;
+}
+
+.price {
+    color: #f4c430;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    background: #f4c430;
+    border: none;
+    cursor: pointer;
+}
+
+/* ===== 購物車 ===== */
+.cart-toggle {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #f4c430;
+    color: #000;
+    padding: 12px 18px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 1000;
+}
+
+.cart {
+    position: fixed;
+    right: -320px;
+    top: 0;
+    width: 300px;
+    height: 100%;
+    background: #000;
+    padding: 20px;
+    transition: 0.3s;
+    z-index: 999;
+}
+
+.cart.open {
+    right: 0;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.qty button {
+    background: none;
+    color: #f4c430;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.checkout {
+    margin-top: 20px;
+    padding: 10px;
+    width: 100%;
+    background: #f4c430;
+    border: none;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="A.jpg">
+</header>
+
+<div class="info">
+    <h1>深夜食堂</h1>
+    <div>新北市四川路一段123號</div>
+    <div>訂位專線:(02) 1212-5678</div>
+</div>
+
+<div class="menu" id="menu"></div>
+
+<div class="cart" id="cart">
+<h2>購物車</h2>
+<div id="cartItems"></div>
+<button class="checkout" onclick="checkout()">結帳</button>
+</div>
+
+<div class="cart-toggle" id="cartToggle" onclick="toggleCart()">🛒 NT$0</div>
+
+<script>
+const products = [
+{n:"月見滷肉丼",p:160,i:"1.jpg"},
+{n:"醬燒東坡肉烏龍麵",p:280,i:"2.jpg"},
+{n:"黑蒜雞白湯拉麵",p:280,i:"3.jpg"},
+{n:"唐揚川椒雞",p:220,i:"4.jpg"},
+{n:"滷味關東煮拼盤",p:160,i:"5.jpg"},
+{n:"麻油鹽烤杏鮑菇",p:160,i:"6.jpg"},
+{n:"回魂蜆湯",p:80,i:"7.jpg"},
+{n:"金華火腿茶碗蒸",p:80,i:"8.jpg"},
+{n:"焙茶桂花奶酪",p:80,i:"9.jpg"},
+];
+
+const cart = {};
+
+const menu = document.getElementById("menu");
+products.forEach(p=>{
+menu.innerHTML+=`
+<div class="item">
+<img src="${p.i}">
+<div class="item-content">
+<h3>${p.n}</h3>
+<div class="price">NT$${p.p}</div>
+<button onclick="add('${p.n}',${p.p})">加入點餐</button>
+</div></div>`;
+});
+
+function toggleCart(){document.getElementById("cart").classList.toggle("open");}
+
+function add(name,price){
+if(!cart[name]) cart[name]={price,qty:0};
+cart[name].qty++;
+render();
+}
+
+function change(name,delta){
+cart[name].qty+=delta;
+if(cart[name].qty<=0) delete cart[name];
+render();
+}
+
+function render(){
+let html="",total=0;
+for(let k in cart){
+let c=cart[k];
+total+=c.price*c.qty;
+html+=`
+<div class="cart-item">
+<span>${k} NT$${c.price}</span>
+<div class="qty">
+<button onclick="change('${k}',-1)">−</button>
+${c.qty}
+<button onclick="change('${k}',1)">＋</button>
+</div>
+</div>`;
+}
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("cartToggle").innerText="🛒 NT$"+total;
+}
+
+function checkout(){
+document.body.innerHTML=`
+<div style="text-align:center;padding:100px">
+<h1>訂單已送出</h1>
+<p>感謝您的點餐，深夜食堂正在為您準備。</p>
+</div>`;
+}
+</script>
+
+</body>
+</html>
